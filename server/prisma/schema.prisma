@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id              String            @id @default(cuid())
+  clerkId         String            @unique
+  email           String?           @unique
+  name            String?
+  imageUrl        String?
+  weightUnit      WeightUnit        @default(KG)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  customExercises Exercise[]
+  sessions        ExerciseSession[]
+  userExercises   UserExercise[]
+  weeklyPlanItems WeeklyPlanItem[]
+  weeklyPlanDays WeeklyPlanDay[]
+}
+
+model Exercise {
+  id            String            @id @default(cuid())
+  name          String
+  description   String?
+  equipment     Equipment         @default(OTHER)
+  loadMode      LoadMode          @default(TOTAL)
+  isArchived    Boolean           @default(false)
+  createdById   String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  createdBy     User?             @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  muscles       ExerciseMuscle[]
+  sessions      ExerciseSession[]
+  videoUrl      String?
+  userExercises UserExercise[]
+  weeklyPlanItems WeeklyPlanItem[]
+
+  @@unique([createdById, name])
+  @@index([name])
+}
+
+model UserExercise {
+  id         String   @id @default(cuid())
+  userId     String
+  exerciseId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, exerciseId])
+  @@index([exerciseId])
+}
+
+model MuscleGroup {
+  id        String           @id @default(cuid())
+  name      String           @unique
+  slug      String           @unique
+  exercises ExerciseMuscle[]
+}
+
+model ExerciseMuscle {
+  exerciseId    String
+  muscleGroupId String
+  role          MuscleRole
+  exercise      Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  muscleGroup   MuscleGroup @relation(fields: [muscleGroupId], references: [id], onDelete: Cascade)
+
+  @@id([exerciseId, muscleGroupId])
+  @@index([muscleGroupId])
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+model ExerciseSession {
+  id          String        @id @default(cuid())
+  performedAt DateTime      @default(now())
+  notes       String?
+  status      SessionStatus @default(IN_PROGRESS)
+  userId      String
+  exerciseId  String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  exercise    Exercise      @relation(fields: [exerciseId], references: [id])
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sets        ExerciseSet[]
+
+  @@index([userId, exerciseId, performedAt])
+  @@index([userId, performedAt])
+}
+
+model ExerciseSet {
+  id        String          @id @default(cuid())
+  setNumber Int
+  weightKg  Decimal         @db.Decimal(7, 2)
+  reps      Int
+  rir       Int?
+  isWarmup  Boolean         @default(false)
+  sessionId String
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  session   ExerciseSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, setNumber])
+}
+
+model WeeklyPlanItem {
+  id         String   @id @default(cuid())
+  userId     String
+  exerciseId String
+  dayOfWeek  Int
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise   Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, exerciseId, dayOfWeek])
+  @@index([userId, dayOfWeek, order])
+}
+
+model WeeklyPlanDay {
+  id        String   @id @default(cuid())
+  userId    String
+  dayOfWeek Int
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dayOfWeek])
+}
+
+enum WeightUnit {
+  KG
+  LB
+}
+
+enum Equipment {
+  BARBELL
+  DUMBBELL
+  MACHINE
+  CABLE
+  BODYWEIGHT
+  KETTLEBELL
+  OTHER
+}
+
+enum LoadMode {
+  TOTAL
+  PER_HAND
+  EXTERNAL
+}
+
+enum MuscleRole {
+  PRIMARY
+  SECONDARY
+}

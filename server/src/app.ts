@@ -16,10 +16,16 @@ import notificationRoutes from "./routes/notification.routes";
 
 const app = express();
 
+const allowedOrigins = [
+  "http://localhost:3000",
+  "https://setwise-umber.vercel.app",
+];
+
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: allowedOrigins,
     allowedHeaders: ["Content-Type", "Authorization"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   }),
 );
 

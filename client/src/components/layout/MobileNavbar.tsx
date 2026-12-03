@@ -14,7 +14,7 @@ import {
 
 const navigation = [
   {
-    label: "Dashboard",
+    label: "Home",
     href: "/dashboard",
     icon: LayoutDashboard,
   },
@@ -24,12 +24,12 @@ const navigation = [
     icon: Library,
   },
   {
-    label: "My Exercises",
+    label: "My",
     href: "/my-exercises",
     icon: Dumbbell,
   },
   {
-    label: "Weekly Plan",
+    label: "Plan",
     href: "/weekly-plan",
     icon: CalendarCheck,
   },
@@ -41,7 +41,8 @@ export default function MobileNavbar() {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      <div className="mx-auto flex h-16 max-w-lg items-center justify-around px-2">
+      <div className="mx-auto flex h-16 max-w-lg items-center justify-around px-1">
+
         {navigation.map((item) => {
           const Icon = item.icon;
 
@@ -53,26 +54,26 @@ export default function MobileNavbar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-xs font-medium transition-colors ${
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[10px] font-medium whitespace-nowrap transition-colors ${
                 isActive
                   ? "text-primary"
                   : "text-muted-foreground"
               }`}
             >
-              <Icon className="size-5" />
+              <Icon className="size-5 shrink-0" />
               <span>{item.label}</span>
             </Link>
           );
         })}
 
-        {/* Logout */}
         <button
           onClick={() => signOut({ redirectUrl: "/" })}
-          className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[10px] font-medium text-muted-foreground whitespace-nowrap transition-colors hover:text-foreground"
         >
-          <LogOut className="size-5" />
-          <span>Logout</span>
+          <LogOut className="size-5 shrink-0" />
+          <span>Exit</span>
         </button>
+
       </div>
     </nav>
   );

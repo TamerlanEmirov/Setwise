@@ -287,7 +287,8 @@ export async function getExerciseByIdController(
       });
     }
 
-    const { id } = req.params;
+    const paramId = req.params.id;
+    const id = Array.isArray(paramId) ? paramId[0] : paramId;
 
     if (!id) {
       return res.status(400).json({

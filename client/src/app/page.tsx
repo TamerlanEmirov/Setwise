@@ -1,9 +1,10 @@
 
+import { Suspense } from "react";
 import { auth } from "@clerk/nextjs/server";
 import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import { redirect } from "next/navigation";
 
-export default async function Home() {
+async function HomeContent() {
   const { userId } = await auth();
 
   if (userId) {
@@ -37,5 +38,19 @@ export default async function Home() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center">
+          <p className="text-sm text-zinc-500">Loading Setwise...</p>
+        </main>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }

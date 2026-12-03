@@ -3,7 +3,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, Dumbbell, LayoutDashboard, Library } from "lucide-react";
+import { useClerk } from "@clerk/nextjs";
+import {
+  CalendarCheck,
+  Dumbbell,
+  LayoutDashboard,
+  Library,
+  LogOut,
+} from "lucide-react";
 
 const navigation = [
   {
@@ -25,11 +32,12 @@ const navigation = [
     label: "Weekly Plan",
     href: "/weekly-plan",
     icon: CalendarCheck,
-  }
+  },
 ];
 
 export default function MobileNavbar() {
   const pathname = usePathname();
+  const { signOut } = useClerk();
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
@@ -56,6 +64,15 @@ export default function MobileNavbar() {
             </Link>
           );
         })}
+
+        {/* Logout */}
+        <button
+          onClick={() => signOut({ redirectUrl: "/" })}
+          className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <LogOut className="size-5" />
+          <span>Logout</span>
+        </button>
       </div>
     </nav>
   );

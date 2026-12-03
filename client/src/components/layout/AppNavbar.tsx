@@ -3,8 +3,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarCheck, Dumbbell, LayoutDashboard, Library } from "lucide-react";
-import { UserButton } from "@clerk/nextjs";
+import {
+  CalendarCheck,
+  Dumbbell,
+  LayoutDashboard,
+  Library,
+  LogOut,
+} from "lucide-react";
+import { UserButton, useClerk } from "@clerk/nextjs";
 
 import ThemeToggle from "./ThemeToggle";
 
@@ -28,16 +34,16 @@ const navigation = [
     label: "Weekly Plan",
     href: "/weekly-plan",
     icon: CalendarCheck,
-  }
+  },
 ];
 
 export default function AppNavbar() {
   const pathname = usePathname();
+  const { signOut } = useClerk();
 
   return (
     <header className="sticky top-0 z-50 hidden border-b border-border bg-background/95 backdrop-blur md:block">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-8">
-
         {/* Logo */}
         <Link href="/dashboard" className="flex items-center gap-2">
           <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -78,6 +84,14 @@ export default function AppNavbar() {
         {/* Actions */}
         <div className="flex items-center gap-3">
           <ThemeToggle />
+
+          <button
+            onClick={() => signOut({ redirectUrl: "/" })}
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <LogOut className="size-4" />
+            Logout
+          </button>
 
           <div className="border-l border-border pl-3">
             <UserButton />

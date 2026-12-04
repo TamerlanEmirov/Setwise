@@ -12,6 +12,7 @@ import {
   LogOut,
 } from "lucide-react";
 
+import ThemeToggle from "./ThemeToggle";
 const navigation = [
   {
     label: "Home",
@@ -66,6 +67,15 @@ export default function MobileNavbar() {
           );
         })}
 
+        {/* Theme Toggle */}
+        <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1">
+          <ThemeToggle />
+          <span className="text-[10px] font-medium text-muted-foreground">
+            Theme
+          </span>
+        </div>
+
+        {/* Logout */}
         <button
           onClick={() => signOut({ redirectUrl: "/" })}
           className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[10px] font-medium text-muted-foreground whitespace-nowrap transition-colors hover:text-foreground"

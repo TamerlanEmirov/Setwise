@@ -14,6 +14,8 @@ import statisticsRoutes from "./routes/statistics.routes";
 import weeklyPlanRoutes from "./routes/weekly-plan.routes";
 import notificationRoutes from "./routes/notification.routes";
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
+import { rateLimit } from "express-rate-limit";
+import helmet from "helmet";
 
 const app = express();
 
@@ -30,10 +32,24 @@ app.use(
   }),
 );
 
-app.use(express.json());
 app.use(clerkMiddleware());
-app.use(notFoundHandler);
-app.use(errorHandler);
+app.set("trust proxy", 1);
+app.use(helmet());
+app.use(express.json({ limit: "1mb" }));
+
+const apiLimiter =rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    status: "error",
+    message: "Too many requests. Please try again later.",
+  },
+});
+
+app.use("/api", apiLimiter);
+
 
 // Health check
 app.get("/health", (req, res) => {
@@ -54,4 +70,7 @@ app.use("/api/my-exercises", myExerciseRoutes);
 app.use("/api/exercises", statisticsRoutes);
 app.use("/api/weekly-plan", weeklyPlanRoutes);
 app.use("/api", notificationRoutes);
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 export default app;

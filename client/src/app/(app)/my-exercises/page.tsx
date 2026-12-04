@@ -29,6 +29,7 @@ export default function MyExercisesPage() {
   );
 }
 
+
 async function MyExercisesContent() {
   const { userId, getToken } = await auth();
 
@@ -54,6 +55,9 @@ async function MyExercisesContent() {
     );
   }
 
+  let myExercises;
+  let muscleGroups: MuscleGroupOption[] = [];
+
   try {
     const [myExercisesResponse, exercisesResponse] = await Promise.all([
       apiRequest<ExercisesResponse>(
@@ -68,7 +72,6 @@ async function MyExercisesContent() {
       ),
     ]);
 
-    // Bütün exercise-lərin muscle məlumatlarından unikal siyahı çıxarırıq
     const muscleGroupMap = new Map<string, MuscleGroupOption>();
 
     exercisesResponse.data.forEach((exercise: Exercise) => {
@@ -77,16 +80,11 @@ async function MyExercisesContent() {
       });
     });
 
-    const muscleGroups = Array.from(muscleGroupMap.values()).sort(
+    muscleGroups = Array.from(muscleGroupMap.values()).sort(
       (a, b) => a.name.localeCompare(b.name),
     );
 
-    return (
-      <MyExercisesClient
-        initialExercises={myExercisesResponse.data}
-        muscleGroups={muscleGroups}
-      />
-    );
+    myExercises = myExercisesResponse.data;
   } catch (error) {
     console.error("Failed to fetch my exercises:", error);
 
@@ -95,11 +93,17 @@ async function MyExercisesContent() {
         <p className="font-medium text-destructive">
           Failed to load your exercises.
         </p>
-
         <p className="mt-1 text-sm text-muted-foreground">
           Please try again later.
         </p>
       </div>
     );
   }
+
+  return (
+    <MyExercisesClient
+      initialExercises={myExercises}
+      muscleGroups={muscleGroups}
+    />
+  );
 }

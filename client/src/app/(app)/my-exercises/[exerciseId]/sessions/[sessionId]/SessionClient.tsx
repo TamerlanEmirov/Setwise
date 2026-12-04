@@ -91,9 +91,35 @@ const [sessionDate, setSessionDate] = useState("");
     return token;
   }, [getToken]);
 
-  const loadSession = useCallback(async () => {
+
+const loadSession = useCallback(async () => {
+  try {
+    setLoading(true);
+    setError("");
+
+    const token = await getAuthToken();
+    const response = await apiRequest<ApiResponse<Session>>(
+      `/api/sessions/${sessionId}`,
+      token,
+    );
+
+    setSession(response.data);
+    setNotes(response.data.notes ?? "");
+    setSessionDate(toLocalDateInput(response.data.performedAt));
+  } catch (err) {
+    setError(
+      err instanceof Error ? err.message : "Failed to load session",
+    );
+  } finally {
+    setLoading(false);
+  }
+}, [getAuthToken, sessionId]);
+
+useEffect(() => {
+  let cancelled = false;
+
+  async function fetchSession() {
     try {
-      setLoading(true);
       setError("");
 
       const token = await getAuthToken();
@@ -102,21 +128,32 @@ const [sessionDate, setSessionDate] = useState("");
         token,
       );
 
-     setSession(response.data);
-setNotes(response.data.notes ?? "");
-setSessionDate(toLocalDateInput(response.data.performedAt));
+      if (cancelled) return;
+
+      setSession(response.data);
+      setNotes(response.data.notes ?? "");
+      setSessionDate(toLocalDateInput(response.data.performedAt));
     } catch (err) {
+      if (cancelled) return;
+
       setError(
         err instanceof Error ? err.message : "Failed to load session",
       );
     } finally {
-      setLoading(false);
+      if (!cancelled) {
+        setLoading(false);
+      }
     }
-  }, [getAuthToken, sessionId]);
+  }
 
-  useEffect(() => {
-    loadSession();
-  }, [loadSession]);
+  fetchSession();
+
+  return () => {
+    cancelled = true;
+  };
+}, [getAuthToken, sessionId]);
+
+
 
   async function handleAddSet() {
     if (!weight || !reps || Number(weight) < 0 || Number(reps) <= 0) {

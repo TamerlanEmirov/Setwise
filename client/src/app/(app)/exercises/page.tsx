@@ -24,6 +24,7 @@ export default function ExercisesPage() {
   );
 }
 
+
 async function ExercisesContent() {
   const { userId, getToken } = await auth();
 
@@ -49,37 +50,23 @@ async function ExercisesContent() {
     );
   }
 
+  let exercises;
+  let myExerciseIds: string[] = [];
+
   try {
-    // Fetch both exercise lists in parallel
     const [exercisesResponse, myExercisesResponse] =
       await Promise.all([
-        apiRequest<ExercisesResponse>(
-          "/api/exercises",
-          token,
-          {
-            cache: "no-store",
-          },
-        ),
-
-        apiRequest<ExercisesResponse>(
-          "/api/my-exercises",
-          token,
-          {
-            cache: "no-store",
-          },
-        ),
+        apiRequest<ExercisesResponse>("/api/exercises", token, {
+          cache: "no-store",
+        }),
+        apiRequest<ExercisesResponse>("/api/my-exercises", token, {
+          cache: "no-store",
+        }),
       ]);
 
-    // Extract IDs of already added exercises
-    const myExerciseIds = myExercisesResponse.data.map(
+    exercises = exercisesResponse.data;
+    myExerciseIds = myExercisesResponse.data.map(
       (exercise) => exercise.id,
-    );
-
-    return (
-      <ExercisesClient
-        initialExercises={exercisesResponse.data}
-        initialMyExerciseIds={myExerciseIds}
-      />
     );
   } catch (error) {
     console.error("Failed to fetch exercises:", error);
@@ -89,11 +76,17 @@ async function ExercisesContent() {
         <p className="font-medium text-destructive">
           Failed to load exercises.
         </p>
-
         <p className="mt-1 text-sm text-muted-foreground">
           Please try again later.
         </p>
       </div>
     );
   }
+
+  return (
+    <ExercisesClient
+      initialExercises={exercises}
+      initialMyExerciseIds={myExerciseIds}
+    />
+  );
 }

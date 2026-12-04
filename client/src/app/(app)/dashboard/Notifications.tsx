@@ -1,18 +1,17 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import {
   Trophy,
-  Dumbbell,
-  TrendingDown,
-  HeartPulse,
   CheckCircle2,
   Info,
   AlertTriangle,
 } from "lucide-react";
 
 import { apiRequest } from "@/src/lib/api";
+
 type Notification = {
   id: string;
   type: "success" | "info" | "warning";
@@ -31,15 +30,18 @@ type NotificationsResponse = {
 const notificationStyles = {
   success: {
     icon: Trophy,
-    className: "border-green-200 bg-green-50/70 text-green-700 dark:border-green-900 dark:bg-green-950/30 dark:text-green-400",
+    className:
+      "border-green-200 bg-green-50/70 text-green-700 dark:border-green-900 dark:bg-green-950/30 dark:text-green-400",
   },
   info: {
     icon: Info,
-    className: "border-blue-200 bg-blue-50/70 text-blue-700 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-400",
+    className:
+      "border-blue-200 bg-blue-50/70 text-blue-700 dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-400",
   },
   warning: {
     icon: AlertTriangle,
-    className: "border-amber-200 bg-amber-50/70 text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400",
+    className:
+      "border-amber-200 bg-amber-50/70 text-amber-700 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-400",
   },
 };
 
@@ -98,7 +100,9 @@ export default function Notifications() {
       {notifications.length === 0 ? (
         <div className="rounded-xl border border-dashed p-6 text-center">
           <CheckCircle2 className="mx-auto mb-2 size-6 text-muted-foreground" />
-          <p className="text-sm font-medium">You're all caught up</p>
+          <p className="text-sm font-medium">
+            You&apos;re all caught up
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
             New training updates will appear here.
           </p>

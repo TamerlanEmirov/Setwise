@@ -112,8 +112,41 @@ export default function WeeklyPlanClient() {
   }, [getAuthToken]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+  let cancelled = false;
+
+  async function fetchData() {
+    try {
+      const token = await getAuthToken();
+
+      const [planResponse, daysResponse, exercisesResponse] =
+        await Promise.all([
+          apiRequest<ApiResponse<PlanItem[]>>("/api/weekly-plan", token),
+          apiRequest<ApiResponse<PlanDay[]>>("/api/weekly-plan/days", token),
+          apiRequest<ApiResponse<Exercise[]>>("/api/my-exercises", token),
+        ]);
+
+      if (cancelled) return;
+
+      setItems(planResponse.data);
+      setDays(daysResponse.data);
+      setExercises(exercisesResponse.data);
+    } catch (err) {
+      if (cancelled) return;
+
+      setError(
+        err instanceof Error ? err.message : "Failed to load weekly plan",
+      );
+    } finally {
+      if (!cancelled) setLoading(false);
+    }
+  }
+
+  fetchData();
+
+  return () => {
+    cancelled = true;
+  };
+}, [getAuthToken]);
 
   const selectedDayData = days.find(
     (day) => day.dayOfWeek === selectedDay,

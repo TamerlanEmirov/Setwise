@@ -1,6 +1,7 @@
 
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -46,12 +47,14 @@ export default function AppNavbar() {
         {/* Logo */}
         <Link href="/dashboard" className="flex items-center gap-2">
           <div className="size-9 overflow-hidden rounded-lg">
-  <img
-    src="/icons/icon-192.png"
-    alt="Setwise"
-    className="size-full object-cover"
-  />
-</div>
+            <Image
+              src="/icons/icon-192.png"
+              alt="Setwise"
+              width={36}
+              height={36}
+              className="size-full object-cover"
+            />
+          </div>
 
           <span className="text-xl font-bold tracking-tight">
             Setwise

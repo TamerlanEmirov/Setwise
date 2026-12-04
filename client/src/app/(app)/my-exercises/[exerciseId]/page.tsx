@@ -43,6 +43,7 @@ export default function ExerciseDetailPage({ params }: PageProps) {
   );
 }
 
+
 async function ExerciseDetailContent({ params }: PageProps) {
   const { exerciseId } = await params;
   const { userId, getToken } = await auth();
@@ -52,6 +53,9 @@ async function ExerciseDetailContent({ params }: PageProps) {
   const token = await getToken();
 
   if (!token) redirect("/");
+
+  let exercise: Exercise;
+  let sessions: Session[];
 
   try {
     const [exerciseResponse, sessionsResponse] = await Promise.all([
@@ -65,16 +69,11 @@ async function ExerciseDetailContent({ params }: PageProps) {
       ),
     ]);
 
-    return (
-      <ExerciseDetailClient
-        exercise={exerciseResponse.data}
-        initialSessions={sessionsResponse.data}
-      />
-    );
+    exercise = exerciseResponse.data;
+    sessions = sessionsResponse.data;
   } catch (error) {
     console.error("Failed to load exercise detail:", error);
 
-    // Yalnız exercise tapılmadıqda 404 göstər.
     if (
       error instanceof Error &&
       error.message.toLowerCase().includes("exercise not found")
@@ -84,7 +83,15 @@ async function ExerciseDetailContent({ params }: PageProps) {
 
     throw error;
   }
+
+  return (
+    <ExerciseDetailClient
+      exercise={exercise}
+      initialSessions={sessions}
+    />
+  );
 }
+
 
 function ExerciseDetailLoading() {
   return (

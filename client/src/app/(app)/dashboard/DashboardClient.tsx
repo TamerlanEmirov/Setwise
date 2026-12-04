@@ -224,8 +224,7 @@ export default function DashboardClient() {
           </h2>
 
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-            You don't have any exercises assigned to today.
-            Add exercises to your weekly plan to see them here.
+You don&apos;t have any exercises assigned to today.            Add exercises to your weekly plan to see them here.
           </p>
 
           <Link
@@ -243,7 +242,7 @@ export default function DashboardClient() {
               <p className="font-semibold">{data?.dayName}</p>
 
               <p className="mt-1 text-sm text-muted-foreground">
-                Today's planned training
+Today&apos;s planned training
               </p>
             </div>
 

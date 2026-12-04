@@ -39,7 +39,9 @@ app.use(errorHandler);
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "success",
-    message: "Setwise API is running",
+    service: "Setwise API",
+    timestamp: new Date().toISOString(),
+    uptime: Math.floor(process.uptime()),
   });
 });
 

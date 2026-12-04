@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarCheck,
-  Dumbbell,
   LayoutDashboard,
   Library,
   LogOut,
@@ -28,7 +27,7 @@ const navigation = [
   {
     label: "My Exercises",
     href: "/my-exercises",
-    icon: Dumbbell,
+    icon: Library,
   },
   {
     label: "Weekly Plan",
@@ -46,9 +45,13 @@ export default function AppNavbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 lg:px-8">
         {/* Logo */}
         <Link href="/dashboard" className="flex items-center gap-2">
-          <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Dumbbell className="size-5" />
-          </div>
+          <div className="size-9 overflow-hidden rounded-lg">
+  <img
+    src="/icons/icon-192.png"
+    alt="Setwise"
+    className="size-full object-cover"
+  />
+</div>
 
           <span className="text-xl font-bold tracking-tight">
             Setwise

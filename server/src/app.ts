@@ -13,6 +13,7 @@ import myExerciseRoutes from "./routes/my-exercise.routes";
 import statisticsRoutes from "./routes/statistics.routes";
 import weeklyPlanRoutes from "./routes/weekly-plan.routes";
 import notificationRoutes from "./routes/notification.routes";
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
 
 const app = express();
 
@@ -31,6 +32,8 @@ app.use(
 
 app.use(express.json());
 app.use(clerkMiddleware());
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 // Health check
 app.get("/health", (req, res) => {
